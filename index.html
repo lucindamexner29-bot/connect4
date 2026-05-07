@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Connect 4</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <div id="game-container">
+
+    <h1 id="title">Connect 4</h1>
+
+    <!-- Score panel -->
+    <div id="score-panel">
+      <div class="player-score" id="score-p1">
+        <span class="score-disc red"></span>
+        <span class="player-label">Player 1</span>
+        <span class="score-value" id="p1-score">0</span>
+      </div>
+
+      <button id="restart-btn" aria-label="Restart game">&#8635; Restart</button>
+
+      <div class="player-score" id="score-p2">
+        <span class="score-value" id="p2-score">0</span>
+        <span class="player-label">Player 2</span>
+        <span class="score-disc yellow"></span>
+      </div>
+    </div>
+
+    <!-- Status bar -->
+    <div id="status-bar" aria-live="polite">
+      <span id="status-disc"></span>
+      <span id="status-text"></span>
+    </div>
+
+    <!-- Board — populated by JS -->
+    <div id="board" role="grid" aria-label="Connect 4 board"></div>
+
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>

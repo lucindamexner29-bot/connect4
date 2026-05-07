@@ -1,0 +1,308 @@
+/* ============================================================
+   DESIGN TOKENS
+   ============================================================ */
+:root {
+  --board-blue:          #1565C0;
+  --board-shadow:        #0D47A1;
+  --disc-red:            #E53935;
+  --disc-red-shine:      #EF9A9A;
+  --disc-yellow:         #FDD835;
+  --disc-yellow-shine:   #FFF9C4;
+  --disc-empty:          #0a0a2e;
+  --win-glow:            rgba(255, 255, 255, 0.9);
+  --cell-size:           clamp(52px, 9vw, 80px);
+  --gap:                 clamp(4px, 1vw, 8px);
+  --board-radius:        14px;
+  --transition-drop:     0.38s cubic-bezier(0.4, 0, 0.2, 1);
+  --bg-dark:             #0f1b35;
+}
+
+/* ============================================================
+   RESET & BASE
+   ============================================================ */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg-dark);
+  background-image:
+    radial-gradient(ellipse at 20% 20%, rgba(21, 101, 192, 0.18) 0%, transparent 60%),
+    radial-gradient(ellipse at 80% 80%, rgba(229, 57, 53, 0.12) 0%, transparent 60%);
+  font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  color: #fff;
+  padding: 20px;
+}
+
+/* ============================================================
+   GAME CONTAINER
+   ============================================================ */
+#game-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+}
+
+#title {
+  font-size: clamp(24px, 5vw, 40px);
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  margin-bottom: 20px;
+  background: linear-gradient(135deg, #fff 30%, #90CAF9);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  text-shadow: none;
+}
+
+/* ============================================================
+   SCORE PANEL
+   ============================================================ */
+#score-panel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  max-width: calc(7 * var(--cell-size) + 8 * var(--gap) + 8px);
+  margin-bottom: 14px;
+}
+
+.player-score {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: clamp(13px, 2.5vw, 19px);
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.75);
+  transition: color 0.25s, text-shadow 0.25s;
+  padding: 6px 10px;
+  border-radius: 8px;
+  transition: all 0.25s ease;
+}
+
+/* Active player glows in their color */
+#score-p1.active {
+  color: #fff;
+  text-shadow: 0 0 14px rgba(229, 57, 53, 0.9);
+}
+#score-p2.active {
+  color: #fff;
+  text-shadow: 0 0 14px rgba(253, 216, 53, 0.9);
+}
+
+.score-disc {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.4);
+}
+.score-disc.red    { background: var(--disc-red); }
+.score-disc.yellow { background: var(--disc-yellow); }
+
+.score-value {
+  font-size: clamp(18px, 3.5vw, 28px);
+  font-weight: 800;
+  min-width: 24px;
+  text-align: center;
+}
+
+/* Restart button */
+#restart-btn {
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #fff;
+  font-size: clamp(12px, 2vw, 15px);
+  font-weight: 600;
+  padding: 8px 16px;
+  border-radius: 20px;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.15s;
+  letter-spacing: 0.03em;
+}
+#restart-btn:hover {
+  background: rgba(255, 255, 255, 0.2);
+  transform: scale(1.05);
+}
+#restart-btn:active {
+  transform: scale(0.97);
+}
+
+/* ============================================================
+   STATUS BAR
+   ============================================================ */
+#status-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-size: clamp(13px, 2.5vw, 17px);
+  font-weight: 600;
+  color: rgba(255,255,255,0.9);
+  height: 38px;
+  margin-bottom: 14px;
+  letter-spacing: 0.02em;
+}
+
+#status-disc {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  box-shadow: 0 0 8px currentColor;
+  transition: background 0.2s;
+}
+
+/* ============================================================
+   BOARD
+   ============================================================ */
+#board {
+  display: flex;
+  flex-direction: row;
+  gap: var(--gap);
+  background: var(--board-blue);
+  padding: var(--gap);
+  border-radius: var(--board-radius);
+  box-shadow:
+    0 10px 40px rgba(0, 0, 0, 0.55),
+    0 2px 6px rgba(0, 0, 0, 0.35),
+    inset 0 1px 0 rgba(255,255,255,0.12);
+  user-select: none;
+  position: relative;
+}
+
+/* ============================================================
+   COLUMNS
+   ============================================================ */
+.column {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+  padding: 4px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 0.15s ease;
+  position: relative;
+}
+
+.column.hovered {
+  background: rgba(255, 255, 255, 0.18);
+}
+
+/* Bouncing drop-arrow above hovered column */
+.column.hovered::before {
+  content: "▼";
+  position: absolute;
+  top: -30px;
+  left: 50%;
+  transform: translateX(-50%);
+  color: rgba(255, 255, 255, 0.85);
+  font-size: clamp(14px, 2.5vw, 20px);
+  animation: bounce 0.55s ease infinite alternate;
+  pointer-events: none;
+}
+
+@keyframes bounce {
+  from { transform: translateX(-50%) translateY(0); }
+  to   { transform: translateX(-50%) translateY(-6px); }
+}
+
+/* Shake for full column */
+.column.shake {
+  animation: shake 0.42s ease;
+}
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  18%       { transform: translateX(-7px); }
+  36%       { transform: translateX(7px); }
+  54%       { transform: translateX(-5px); }
+  72%       { transform: translateX(5px); }
+  90%       { transform: translateX(-2px); }
+}
+
+/* ============================================================
+   CELLS (the circular slots)
+   ============================================================ */
+.cell {
+  width:  var(--cell-size);
+  height: var(--cell-size);
+  border-radius: 50%;
+  background: var(--disc-empty);
+  box-shadow:
+    inset 0 4px 10px rgba(0, 0, 0, 0.7),
+    inset 0 1px 3px rgba(0, 0, 0, 0.5);
+  overflow: hidden;
+  position: relative;
+  flex-shrink: 0;
+}
+
+/* ============================================================
+   DISCS
+   ============================================================ */
+.disc {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  /* Start off-screen above — a large translateY that covers any board height */
+  transform: translateY(-120vh);
+  transition: transform var(--transition-drop);
+  will-change: transform;
+}
+
+/* Dropping in — transition runs to this state */
+.disc.dropped {
+  transform: translateY(0);
+}
+
+.disc.red {
+  background: radial-gradient(circle at 36% 34%, var(--disc-red-shine) 0%, var(--disc-red) 58%);
+  box-shadow: 0 3px 10px rgba(0,0,0,0.45);
+}
+
+.disc.yellow {
+  background: radial-gradient(circle at 36% 34%, var(--disc-yellow-shine) 0%, var(--disc-yellow) 58%);
+  box-shadow: 0 3px 10px rgba(0,0,0,0.45);
+}
+
+/* ============================================================
+   WIN HIGHLIGHT
+   ============================================================ */
+.cell.winning .disc {
+  animation: win-pulse 0.55s ease 0.2s 4 alternate forwards;
+  box-shadow: 0 0 22px 7px var(--win-glow);
+}
+
+@keyframes win-pulse {
+  from {
+    filter: brightness(1) saturate(1);
+    transform: scale(1);
+  }
+  to {
+    filter: brightness(1.45) saturate(1.3);
+    transform: scale(1.1);
+  }
+}
+
+/* ============================================================
+   RESPONSIVE — narrow screens
+   ============================================================ */
+@media (max-width: 480px) {
+  .column.hovered::before {
+    top: -24px;
+    font-size: 13px;
+  }
+  #restart-btn {
+    font-size: 11px;
+    padding: 6px 10px;
+  }
+  .player-label {
+    display: none;   /* hide "Player 1 / Player 2" text on very small screens */
+  }
+}
